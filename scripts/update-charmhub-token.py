@@ -2,6 +2,10 @@ from kfcicli.main import *
 from kfcicli.utils import setup_logging
 import json
 
+from github.Auth import Token
+from github import Github
+from kfcicli.repository import _get_repository_name_from_git_url
+
 from github.Repository import Repository
 
 logger = setup_logging(log_level="INFO")
@@ -25,7 +29,7 @@ def update_repository(
     logger.info(f"Set `{secret_name}` in environment `{environment_name}` of `{github_repo.full_name}`")
 
 
-def update_charmhub_token(repo: Client, charms: list[LocalCharmRepo], dry_run: bool):
+def update_charmhub_token(repo: Repository, charms: list[LocalCharmRepo], dry_run: bool):
     charms_list = " ".join([f"--charm {n.metadata.name}" for n in charms])
 
     logger.info("Building charmcraft command")
@@ -45,8 +49,8 @@ def update_charmhub_token(repo: Client, charms: list[LocalCharmRepo], dry_run: b
 
     logger.info("Updating charmhub token")
 
-    update_repository(repo._github_repo, "edge-pr", "CHARMHUB_TOKEN_EDGE_PR", token, dry_run=dry_run)
-    update_repository(repo._github_repo, "edge", "CHARMHUB_TOKEN_EDGE", token, dry_run=dry_run)
+    update_repository(repo, "edge-pr", "CHARMHUB_TOKEN_EDGE_PR", token, dry_run=dry_run)
+    update_repository(repo, "edge", "CHARMHUB_TOKEN_EDGE", token, dry_run=dry_run)
 
     logger.info("charmhub token updated!")
 
@@ -80,6 +84,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--credentials", required=False, default=f"{home_folder}/.kfcicli/credentials.json", help="File holding the credentials for Github"
     )
+    parser.add_argument(
+        "--bundle-repository", required=False, help="URL of the bundle repository"
+    )
 
     args = parser.parse_args()
 
@@ -94,6 +101,21 @@ if __name__ == "__main__":
     if args.dry_run:
         logger.info("Running in DRY-RUN mode")
 
-    for repo in client.repos:
-        charms = repo.charms
-        update_charmhub_token(repo.repository, charms, args.dry_run)
+    if args.bundle_repository:
+        logger.info("Updating secrets for the bundle repository")
+
+        charms = [charm for repo in client.repos for charm in repo.charms]
+
+        github_client = Github(auth=Token(credentials.access_token))
+        repository_fullname = _get_repository_name_from_git_url(
+            remote_url=args.bundle_repository)
+        remote_repo = github_client.get_repo(repository_fullname)
+
+        update_charmhub_token(remote_repo, charms, args.dry_run)
+
+    else:
+        logger.info("Updating secrets for the charm repositories")
+
+        for repo in client.repos:
+            charms = repo.charms
+            update_charmhub_token(repo.repository._github_repo, charms, args.dry_run)

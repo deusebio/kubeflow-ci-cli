@@ -73,7 +73,21 @@
   charms:
   - name: kserve_controller
     path: charms/kserve-controller
+  - name: kserve_llmisvc
+    path: charms/kserve-llmisvc
+  - name: llm_integrator
+    path: charms/llm-integrator
   url: https://github.com/canonical/kserve-operators
+- branch: main
+  charms:
+    - name: keda_controller
+      path: .
+  url: https://github.com/canonical/keda-controller-operator
+- branch: main
+  charms:
+  - name: lws_controller_operator
+    path: .
+  url: https://github.com/canonical/lws-controller-operator
 - branch: main
   charms:
   - name: kubeflow_dashboard

@@ -71,8 +71,16 @@
   url: https://github.com/canonical/knative-operators
 - branch: track/0.17
   charms:
-  - name: kserve_controller
-    path: charms/kserve-controller
+    - name: kserve_controller
+      path: charms/kserve-controller
+    - name: kserve_llmisvc
+      path: charms/kserve-llmisvc
+    - name: llm_integrator
+      path: charms/llm-integrator
+    - name: lws_controller
+      path: charms/lws-controller
+    - name: keda_controller
+      path: charms/keda-controller
   url: https://github.com/canonical/kserve-operators
 - branch: track/2.0
   charms:
@@ -141,3 +149,13 @@
   - name: mlflow_server
     path: .
   url: https://github.com/canonical/mlflow-operator
+- branch: main
+  charms:
+    - name: keda_controller
+      path: .
+  url: https://github.com/canonical/keda-controller-operator
+- branch: main
+  charms:
+  - name: lws_controller_operator
+    path: .
+  url: https://github.com/canonical/lws-controller-operator

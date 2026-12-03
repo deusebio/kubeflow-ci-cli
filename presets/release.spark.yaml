@@ -13,3 +13,13 @@
   - name: hub
     path: .
   url: https://github.com/canonical/spark-integration-hub-k8s-operator
+- branch: 1/edge
+  charms:
+  - name: polaris
+    path: .
+  url: https://github.com/canonical/polaris-k8s-operator
+- branch: main
+  charms:
+  - name: spark-test-app
+    path: .
+  url: https://github.com/canonical/spark-test-app

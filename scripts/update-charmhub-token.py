@@ -10,6 +10,13 @@ from github.Repository import Repository
 
 logger = setup_logging(log_level="INFO")
 
+DEFAULT_PERMISSIONS = [
+    "package-manage-releases",
+    "package-manage-revisions",
+    "package-view-revisions",
+    "package-view-releases"
+]
+
 def update_repository(
     github_repo: Repository,
     environment_name: str,
@@ -29,14 +36,21 @@ def update_repository(
     logger.info(f"Set `{secret_name}` in environment `{environment_name}` of `{github_repo.full_name}`")
 
 
-def update_charmhub_token(repo: Repository, charms: list[LocalCharmRepo], dry_run: bool):
+def update_charmhub_token(
+        repo: Repository,
+        charms: list[LocalCharmRepo],
+        dry_run: bool,
+        permissions: list[str] = DEFAULT_PERMISSIONS
+):
     charms_list = " ".join([f"--charm {n.metadata.name}" for n in charms])
+
+    permissions_list = " ".join([f"--permission {permission}" for permission in permissions])
 
     logger.info("Building charmcraft command")
 
     cmd_str = "charmcraft login --quiet " + charms_list + \
               " --ttl 31536000 " + \
-              "--permission package-manage-releases --permission package-manage-revisions --permission package-view-revisions " + \
+              permissions_list + \
               "--export /dev/stdout"
 
     print(cmd_str)
